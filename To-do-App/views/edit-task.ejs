@@ -1,0 +1,60 @@
+<div class="container py-4">
+
+  <div class="card shadow-sm">
+
+    <div class="card-header">
+
+      <h4 class="mb-0">Edit Task</h4>
+
+    </div>
+
+    <div class="card-body">
+
+      <% if (errors && errors.length > 0) { %>
+
+      <div class="alert alert-danger">
+
+        <% errors.forEach(error => { %>
+        <p class="mb-1"><%= error.msg %></p>
+        <% }) %>
+
+      </div>
+
+      <% } %>
+
+
+      <form action="/dashboard/tasks/<%= task._id %>/edit" method="POST">
+
+        <div class="mb-3">
+
+          <label class="form-label">Task Title</label>
+
+          <input type="text" name="title" class="form-control" value="<%= task.title %>" required>
+
+        </div>
+
+
+        <div class="mb-3">
+
+          <label class="form-label">Description</label>
+
+          <textarea name="description" class="form-control" rows="4"><%= task.description %></textarea>
+
+        </div>
+
+
+        <button type="submit" class="btn btn-primary">
+          Save Changes
+        </button>
+
+        <a href="/dashboard" class="btn btn-secondary">
+          Cancel
+        </a>
+
+      </form>
+
+    </div>
+
+  </div>
+
+</div>

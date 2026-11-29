@@ -1,5 +1,5 @@
-/*
-!.gitignore
-!Classwork
-!Homework
-myproject/
+/node_modules
+.gitignore
+Classwork
+Homework
+!myproject/
