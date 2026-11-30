@@ -1,0 +1,43 @@
+<div class="card mx-auto p-4" style="max-width: 500px;">
+
+  <h2 class="mb-4">Edit Weight</h2>
+
+  <% errors.forEach(error => { %>
+
+  <div class="alert alert-danger">
+
+    <%= error.msg %>
+
+  </div>
+
+  <% }) %>
+
+  <form action="/weight/edit/<%= weight._id %>" method="POST">
+
+    <div class="mb-3">
+
+      <label class="form-label">Recorded Date</label>
+
+      <input type="text" class="form-control" value="<%= weight.date %>" readonly>
+
+    </div>
+
+    <div class="mb-3">
+
+      <label class="form-label">Weight (kg)</label>
+
+      <input type="number" name="weight" step="0.01" min="1" value="<%= weight.weight %>" class="form-control" required>
+
+    </div>
+
+    <button class="btn btn-primary">
+      Save Changes
+    </button>
+
+    <a href="/dashboard" class="btn btn-secondary">
+      Cancel
+    </a>
+
+  </form>
+
+</div>

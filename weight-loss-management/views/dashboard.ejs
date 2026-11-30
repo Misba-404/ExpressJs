@@ -1,0 +1,314 @@
+<h2 class="mb-4">Weight Management Dashboard</h2>
+
+
+<!-- Success and error messages -->
+
+<% if (message) { %>
+
+<div class="alert alert-<%= message.type %>">
+  <%= message.text %>
+</div>
+
+<% } %>
+
+
+<!-- Add weight -->
+
+<div class="card p-4 mb-4">
+
+  <h4>Add Today's Weight</h4>
+
+  <form action="/weight/add" method="POST">
+
+    <div class="mb-3">
+
+      <label class="form-label">Weight (kg)</label>
+
+      <input type="number" name="weight" step="0.01" min="1" class="form-control" required>
+
+    </div>
+
+    <button class="btn btn-primary">
+      Add Weight
+    </button>
+
+  </form>
+
+</div>
+
+
+<!-- Calculate weight loss -->
+
+<div class="card p-4 mb-4">
+
+  <h4>Calculate Weight Loss</h4>
+
+  <form action="/weight/calculate" method="POST">
+
+    <div class="row mb-3">
+
+      <div class="col-md-6">
+
+        <label class="form-label">From Date</label>
+
+        <input type="date" name="fromDate" class="form-control" required>
+
+      </div>
+
+      <div class="col-md-6">
+
+        <label class="form-label">To Date</label>
+
+        <input type="date" name="toDate" class="form-control" required>
+
+      </div>
+
+    </div>
+
+    <button class="btn btn-primary">
+      Calculate
+    </button>
+
+  </form>
+
+
+  <% if (result) { %>
+
+  <div class="alert alert-info mt-3">
+
+    <p>
+      From: <%= result.fromDate %>
+    </p>
+
+    <p>
+      To: <%= result.toDate %>
+    </p>
+
+    <p>
+      Starting weight: <%= result.startingWeight %> kg
+    </p>
+
+    <p>
+      Ending weight: <%= result.endingWeight %> kg
+    </p>
+
+    <% if (result.difference > 0) { %>
+
+    <strong>
+      Weight lost:
+      <%= result.difference.toFixed(2) %> kg
+    </strong>
+
+    <% } else if (result.difference < 0) { %>
+
+    <strong>
+      Weight gained:
+      <%= Math.abs(result.difference).toFixed(2) %> kg
+    </strong>
+
+    <% } else { %>
+
+    <strong>No weight change</strong>
+
+    <% } %>
+
+  </div>
+
+  <% } %>
+
+</div>
+
+
+<!-- Weight listing -->
+
+<div class="card p-4">
+
+  <h4>Weight History</h4>
+
+  <% if (weights.length === 0) { %>
+
+  <p class="text-muted">
+    No weight records available.
+  </p>
+
+  <% } else { %>
+
+  <div class="table-responsive">
+
+    <table class="table table-bordered">
+
+      <thead>
+
+        <tr>
+          <th>Date</th>
+          <th>Added Time</th>
+          <th>Weight</th>
+          <th>Actions</th>
+        </tr>
+
+      </thead>
+
+      <tbody>
+
+        <% weights.forEach(weight => { %>
+
+        <tr>
+
+          <td><%= weight.date %></td>
+
+          <td>
+
+            <%= weight.createdAt.toLocaleTimeString(
+                                    'en-IN',
+                                    {
+                                        timeZone: 'Asia/Kolkata',
+                                        hour: '2-digit',
+                                        minute: '2-digit'
+                                    }
+                                ) %>
+
+          </td>
+
+          <td>
+            <%= weight.weight %> kg
+          </td>
+
+          <td>
+
+            <a href="/weight/edit/<%= weight._id %>" class="btn btn-warning btn-sm">
+
+              Edit
+
+            </a>
+
+            <button class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#delete<%= weight._id %>">
+
+              Delete
+
+            </button>
+
+          </td>
+
+        </tr>
+
+        <% }) %>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+  <% } %>
+
+
+  <!-- Pagination -->
+
+  <% if (totalPages > 1) { %>
+
+  <ul class="pagination justify-content-center">
+
+    <% if (page > 1) { %>
+
+    <li class="page-item">
+
+      <a class="page-link" href="/dashboard?page=<%= page - 1 %>">
+
+        Previous
+
+      </a>
+
+    </li>
+
+    <% } %>
+
+
+    <% for (let i = 1; i <= totalPages; i++) { %>
+
+    <li class="page-item <%= page === i ? 'active' : '' %>">
+
+      <a class="page-link" href="/dashboard?page=<%= i %>">
+
+        <%= i %>
+
+      </a>
+
+    </li>
+
+    <% } %>
+
+
+    <% if (page < totalPages) { %>
+
+    <li class="page-item">
+
+      <a class="page-link" href="/dashboard?page=<%= page + 1 %>">
+
+        Next
+
+      </a>
+
+    </li>
+
+    <% } %>
+
+  </ul>
+
+  <% } %>
+
+</div>
+
+
+<!-- Delete confirmation modals -->
+
+<% weights.forEach(weight => { %>
+
+<div class="modal fade" id="delete<%= weight._id %>">
+
+  <div class="modal-dialog">
+
+    <div class="modal-content">
+
+      <div class="modal-header">
+
+        <h5 class="modal-title">
+          Confirm Delete
+        </h5>
+
+      </div>
+
+      <div class="modal-body">
+
+        Are you sure you want to delete
+
+        <%= weight.weight %> kg
+
+        recorded on <%= weight.date %>?
+
+      </div>
+
+      <div class="modal-footer">
+
+        <button class="btn btn-secondary" data-bs-dismiss="modal">
+
+          Cancel
+
+        </button>
+
+        <form action="/weight/delete/<%= weight._id %>" method="POST">
+
+          <button class="btn btn-danger">
+            Delete
+          </button>
+
+        </form>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<% }) %>
