@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const mongoosePaginate = require("mongoose-paginate-v2");
 
 const weightSchema = new mongoose.Schema(
   {
@@ -23,5 +24,7 @@ const weightSchema = new mongoose.Schema(
 );
 
 weightSchema.index({ user: 1, date: 1 }, { unique: true });
+
+weightSchema.plugin(mongoosePaginate);
 
 module.exports = mongoose.model("Weight", weightSchema);

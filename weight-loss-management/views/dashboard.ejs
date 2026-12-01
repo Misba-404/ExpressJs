@@ -201,36 +201,29 @@
 
   <% } %>
 
-
   <!-- Pagination -->
 
-  <% if (totalPages > 1) { %>
+  <% if (pagination.totalPages > 1) { %>
 
   <ul class="pagination justify-content-center">
 
-    <% if (page > 1) { %>
+    <% if (pagination.hasPrevPage) { %>
 
     <li class="page-item">
-
-      <a class="page-link" href="/dashboard?page=<%= page - 1 %>">
-
+      <a class="page-link" href="/dashboard?page=<%= pagination.prevPage %>">
         Previous
-
       </a>
-
     </li>
 
     <% } %>
 
 
-    <% for (let i = 1; i <= totalPages; i++) { %>
+    <% for (let i = 1; i <= pagination.totalPages; i++) { %>
 
-    <li class="page-item <%= page === i ? 'active' : '' %>">
+    <li class="page-item <%= pagination.page === i ? 'active' : '' %>">
 
       <a class="page-link" href="/dashboard?page=<%= i %>">
-
         <%= i %>
-
       </a>
 
     </li>
@@ -238,16 +231,12 @@
     <% } %>
 
 
-    <% if (page < totalPages) { %>
+    <% if (pagination.hasNextPage) { %>
 
     <li class="page-item">
-
-      <a class="page-link" href="/dashboard?page=<%= page + 1 %>">
-
+      <a class="page-link" href="/dashboard?page=<%= pagination.nextPage %>">
         Next
-
       </a>
-
     </li>
 
     <% } %>
@@ -256,52 +245,52 @@
 
   <% } %>
 
-</div>
 
+  <!-- Delete confirmation modals -->
 
-<!-- Delete confirmation modals -->
+  <% weights.forEach(weight => { %>
 
-<% weights.forEach(weight => { %>
+  <div class="modal fade" id="delete<%= weight._id %>">
 
-<div class="modal fade" id="delete<%= weight._id %>">
+    <div class="modal-dialog">
 
-  <div class="modal-dialog">
+      <div class="modal-content">
 
-    <div class="modal-content">
+        <div class="modal-header">
 
-      <div class="modal-header">
+          <h5 class="modal-title">
+            Confirm Delete
+          </h5>
 
-        <h5 class="modal-title">
-          Confirm Delete
-        </h5>
+        </div>
 
-      </div>
+        <div class="modal-body">
 
-      <div class="modal-body">
+          Are you sure you want to delete
 
-        Are you sure you want to delete
+          <%= weight.weight %> kg
 
-        <%= weight.weight %> kg
+          recorded on <%= weight.date %>?
 
-        recorded on <%= weight.date %>?
+        </div>
 
-      </div>
+        <div class="modal-footer">
 
-      <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">
 
-        <button class="btn btn-secondary" data-bs-dismiss="modal">
+            Cancel
 
-          Cancel
-
-        </button>
-
-        <form action="/weight/delete/<%= weight._id %>" method="POST">
-
-          <button class="btn btn-danger">
-            Delete
           </button>
 
-        </form>
+          <form action="/weight/delete/<%= weight._id %>" method="POST">
+
+            <button class="btn btn-danger">
+              Delete
+            </button>
+
+          </form>
+
+        </div>
 
       </div>
 
@@ -309,6 +298,4 @@
 
   </div>
 
-</div>
-
-<% }) %>
+  <% }) %>

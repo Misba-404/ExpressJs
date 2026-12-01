@@ -16,18 +16,7 @@ router.use(isAuthenticated);
 // Get today's date in Indian Standard Time
 
 function getToday() {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Kolkata",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date());
-
-  const year = parts.find((p) => p.type === "year").value;
-  const month = parts.find((p) => p.type === "month").value;
-  const day = parts.find((p) => p.type === "day").value;
-
-  return `${year}-${month}-${day}`;
+  return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 }
 
 // Weight validation
@@ -42,37 +31,36 @@ const validateWeight = [
 
 router.get("/dashboard", async (req, res, next) => {
   try {
-    const limit = 5;
+    const page = parseInt(req.query.page) || 1;
 
-    const filter = {
-      user: req.session.userId,
-    };
+    const result = await Weight.paginate(
+      { user: req.session.userId },
+      {
+        page,
+        limit: 5,
+        sort: { date: -1 },
+      },
+    );
 
-    const totalRecords = await Weight.countDocuments(filter);
+    if (page < 1) {
+      return res.redirect("/dashboard?page=1");
+    }
 
-    const totalPages = Math.max(1, Math.ceil(totalRecords / limit));
-
-    const requestedPage = parseInt(req.query.page, 10) || 1;
-
-    const page = Math.min(totalPages, Math.max(1, requestedPage));
-
-    const weights = await Weight.find(filter)
-      .sort({ date: -1 })
-      .skip((page - 1) * limit)
-      .limit(limit);
+    if (page > result.totalPages) {
+      return res.redirect("/dashboard?page=" + result.totalPages);
+    }
 
     const message = req.session.message || null;
-    const result = req.session.result || null;
+    const calculation = req.session.result || null;
 
     delete req.session.message;
     delete req.session.result;
 
     res.render("dashboard", {
-      weights,
-      page,
-      totalPages,
+      weights: result.docs,
+      pagination: result,
       message,
-      result,
+      result: calculation,
     });
   } catch (error) {
     next(error);

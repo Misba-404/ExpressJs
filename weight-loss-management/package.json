@@ -17,6 +17,7 @@
     "express-validator": "^7.3.2",
     "http-errors": "~1.6.3",
     "mongoose": "^9.13.1",
+    "mongoose-paginate-v2": "^1.9.5",
     "morgan": "~1.9.1"
   }
 }

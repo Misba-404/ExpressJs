@@ -60,7 +60,6 @@ router.post(
       await newUser.save();
 
       res.redirect("/login");
-      
     } catch (error) {
       if (error.code === 11000) {
         return res.render("register", {
